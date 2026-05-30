@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iStore — متجر Apple</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+html { scroll-behavior: smooth; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue:      #1A73E8;
+  --blue-lt:   #E8F0FE;
+  --blue-dk:   #0D47A1;
+  --black:     #1C1C1E;
+  --gray-1:    #fcfcff;
+  --gray-2:    #f0f0f5;
+  --gray-3:    #D2D2D7;
+  --gray-4:    #8e8ea0;
+  --gray-5:    #6e6e80;
+  --white:     #FFFFFF;
+  --border:    rgba(0,0,0,0.08);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --success:   #34C759;
+  --danger:    #FF3B30;
+}
+body { font-family:'Cairo',sans-serif; background:#f5f9ff; color:var(--black); line-height:1.6; }
+img  { display:block; max-width:100%; height:auto; }
+a    { text-decoration:none; color:inherit; }
+ul   { list-style:none; }
+
+/* ══════════════════════════════
+   TRADE-IN ANNOUNCEMENT STRIP
+══════════════════════════════ */
+.tradein-strip {background: #1E88E5;  border-bottom: 1px solid rgba(255,255,255,0.1); padding: 10px 20px; display: flex; align-items: center;justify-content: center;gap: 12px; position: relative;overflow: hidden;transition: background .2s;}
+.tradein-strip:hover { background: #487ac5;  /* أغمق قليلاً عند المرور */}
+.tradein-strip__icon {font-size: 17px;flex-shrink: 0;color: white;}
+.tradein-strip__text { font-size: 13px;font-weight: 700;color: white;  /* نص أبيض ليظهر على الأزرق */}
+.tradein-strip__sub {font-size: 11px;color: #B3D4FF;  /* أزرق فاتح جداً للتباين */}
+.tradein-strip__cta {background: white;color: #0D47A1;font-family: 'Cairo', sans-serif;font-size: 12px;font-weight: 700;padding: 5px 14px;border-radius: 16px;border: none;cursor: pointer; white-space: nowrap;transition: .2s;}
+.tradein-strip__cta:hover {background: #E8F0FE;  /* أزرق فاتح من الموقع */color: #0D47A1;}
+.tradein-strip__close {position: absolute; left: 14px; background: none;border: none;color: white;font-size: 17px;cursor: pointer; opacity: 0.6;line-height: 1;padding: 2px 6px;border-radius: 6px;transition: .15s;}
+.tradein-strip__close:hover { opacity: 1;background: rgba(255,255,255,0.15);}
+.tradein-strip.hidden {display: none;}
+/* ══════════════════════════════
+   NAVBAR
+══════════════════════════════ */
+.navbar { background:rgba(255,255,255,.97); border-bottom:1px solid rgba(0,0,0,.06); position:sticky; top:0; z-index:200; box-shadow:0 2px 16px rgba(0,0,0,.05); }
+.navbar__inner { max-width:1200px; margin:0 auto; padding:0 28px; height:58px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.navbar__logo { font-size:22px; font-weight:900; color:var(--black); letter-spacing:-.5px; white-space:nowrap; }
+.navbar__logo--accent { color:var(--blue); }
+.navbar__links { display:flex; gap:4px; align-items:center; }
+.navbar__link { font-size:13px; font-weight:600; color:var(--black); padding:6px 14px; border-radius:20px; display:block; transition:.15s; }
+.navbar__link:hover { background:#f0f4ff; color:var(--blue); }
+.navbar__actions { display:flex; align-items:center; gap:10px; }
+
+/* cart button */
+.navbar__cart-btn { background:var(--blue); color:#fff; font-family:'Cairo',sans-serif; font-size:13px; font-weight:700; padding:8px 18px; border-radius:20px; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:7px; white-space:nowrap; transition:.2s; }
+.navbar__cart-btn:hover { background:var(--blue-dk); }
+.cart-badge { background:#FF3B30; color:#fff; font-size:10px; font-weight:800; min-width:18px; height:18px; border-radius:9px; display:flex; align-items:center; justify-content:center; padding:0 4px; }
+
+/* login / user */
+.navbar__login-btn, 
+.navbar__user-btn { display: flex; align-items: center; gap: 7px; background: #f0f4ff;border: 1px solid rgba(26,115,232,.2);border-radius: 20px;padding: 6px 16px;   /* ✅ نفس padding لكليهما */
+cursor: pointer;font-family: 'Cairo', sans-serif;font-size: 13px;font-weight: 700;color: var(--blue); transition: .2s;white-space: nowrap;}
+.navbar__login-btn:hover {background: var(--blue-lt);}
+.navbar__user-avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 11px; font-weight: 800; display: flex;align-items: center; justify-content: center;}
+.navbar__inner { display: flex;justify-content: space-between;align-items: center;flex-wrap: wrap;}
+.navbar__logo { flex-shrink: 0;}
+.navbar__links {display: flex;flex-direction: row;gap: 20px;flex-wrap: wrap;justify-content: center;flex: 1; /* يأخذ المساحة المتاحة */}
+.navbar__actions {display: flex;gap: 15px;flex-shrink: 0;}
+/* profile dropdown */
+.profile-menu-wrap { position:relative; }
+.profile-menu { position:absolute; top:calc(100% + 8px); left:0; background:#fff; border:1px solid rgba(0,0,0,.08); border-radius:var(--radius-md); padding:8px; min-width:220px; box-shadow:0 16px 48px rgba(0,0,0,.12); display:none; z-index:500; }
+.profile-menu.active { display:block; }
+.profile-menu__header { padding:12px 14px; border-bottom:1px solid rgba(0,0,0,.06); margin-bottom:8px; }
+.profile-menu__name  { font-size:14px; font-weight:800; }
+.profile-menu__email { font-size:12px; color:#9999bb; }
+.profile-menu__item  { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:10px; font-size:13px; font-weight:600; color:var(--black); cursor:pointer; transition:.15s; width:100%; border:none; background:none; font-family:'Cairo',sans-serif; text-align:right; }
+.profile-menu__item:hover { background:#f0f4ff; color:var(--blue); }
+.profile-menu__item--danger:hover { background:#fff0f0; color:var(--danger); }
+/* ══════════════════════════════
+   HERO
+══════════════════════════════ */
+.hero { position:relative; min-height:580px; display:flex; align-items:center; overflow:hidden; background:linear-gradient(135deg,#e2edfc 0%,#f0f6fe 50%,#f9fafd 100%); }
+.hero__video-wrap { position:absolute; top:0; left:0; width:50%; height:100%; z-index:0; }
+.hero__video { width:100%; height:100%; object-fit:cover; object-position:left top; display:block; }
+.hero__video-fade { position:absolute; top:0; left:0; width:100%; height:100%; background:linear-gradient(to right,rgba(240,244,255,0) 0%,rgba(240,244,255,0) 30%,rgba(240,244,255,.6) 55%,rgba(240,244,255,1) 80%); z-index:1; }
+
+/* text RIGHT side on large screens */
+.hero__inner { position:relative; z-index:2; max-width:1200px; margin:0 auto; padding:80px 24px; width:100%; display:flex; justify-content:flex-end; align-items:center; }
+.hero__text { width:45%; max-width:520px; text-align:right; margin-right:0; margin-left:auto; }
+.hero__badge { display:inline-block; background:var(--blue-lt); color:var(--blue); font-size:12px; font-weight:700; padding:5px 16px; border-radius:20px; margin-bottom:22px; letter-spacing:.3px; }
+.hero__title { font-size:50px; font-weight:900; line-height:1.08; letter-spacing:-2px; color:var(--black); margin-bottom:18px; }
+.hero__title--blue { color:var(--blue); }
+.hero__sub { font-size:16px; color:var(--gray-5); line-height:1.7; margin-bottom:28px; max-width:400px; }
+.hero__price-row { display:flex; align-items:baseline; gap:10px; margin-bottom:28px; }
+.hero__price-label { font-size:14px; color:var(--gray-4); }
+.hero__price { font-size:28px; font-weight:900; color:var(--black); }
+.hero__price-old { font-size:15px; color:var(--gray-3); text-decoration:line-through; }
+.hero__ctas { display:flex; gap:12px; flex-wrap:wrap; }
+.btn--primary { background:var(--blue); color:#fff; font-family:'Cairo',sans-serif; font-size:15px; font-weight:700; padding:13px 30px; border-radius:30px; border:none; cursor:pointer; display:inline-block; transition:.2s; }
+.btn--primary:hover { background:var(--blue-dk); transform:translateY(-1px); }
+.btn--ghost { background:transparent; color:var(--black); font-family:'Cairo',sans-serif; font-size:15px; font-weight:700; padding:13px 30px; border-radius:30px; border:1.5px solid rgba(0,0,0,.3); cursor:pointer; display:inline-block; transition:.2s; }
+.btn--ghost:hover { background:rgba(255,255,255,.7); }
+
+/* ══════════════════════════════
+   FEATURES
+══════════════════════════════ */
+.features { background:#f7fcff; border-top:1px solid rgba(0,0,0,.05); border-bottom:1px solid rgba(0,0,0,.05); padding:22px 0; }
+.features__inner { max-width:1200px; margin:0 auto; padding:0 28px; display:grid; grid-template-columns:repeat(3,1fr); }
+.features__item { display:flex; align-items:center; gap:14px; padding:0 28px; border-left:1px solid rgba(0,0,0,.07); }
+.features__item:last-child { border-left:none; }
+.features__icon { width:44px; height:44px; border-radius:12px; background:var(--blue-lt); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.features__title { font-size:14px; font-weight:700; color:var(--black); }
+.features__sub   { font-size:12px; color:var(--gray-4); }
+
+/* ══════════════════════════════
+   SECTION BASE
+══════════════════════════════ */
+.section { padding:72px 0; background:#f5f9ff; }
+.section__inner { max-width:1200px; margin:0 auto; padding:0 28px; }
+.section__header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:36px; }
+.section__title { font-size:30px; font-weight:900; color:var(--black); letter-spacing:-.5px; }
+.section__sub { font-size:15px; color:var(--gray-4); margin-top:5px; }
+.section__see-all { font-size:13px; font-weight:700; color:var(--blue); padding:7px 18px; border-radius:20px; border:1.5px solid var(--blue-lt); white-space:nowrap; display:inline-block; transition:.2s; }
+.section__see-all:hover { background:var(--blue-lt); }
+
+/* ══════════════════════════════
+   CATEGORIES
+══════════════════════════════ */
+.categories { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+.cat__card { display:block; background:#fff; border-radius:var(--radius-md); border:1px solid rgba(0,0,0,.06); padding:32px 20px 24px; text-align:center; transition:.2s; }
+.cat__card:hover { background:var(--blue-lt); border-color:rgba(26,115,232,.25); transform:translateY(-3px); box-shadow:0 12px 32px rgba(26,115,232,.1); }
+.cat__img-wrap { width:80px; height:80px; margin:0 auto 16px; display:flex; align-items:center; justify-content:center; }
+.cat__img  { width:100%; height:100%; object-fit:contain; }
+.cat__name  { font-size:15px; font-weight:700; color:var(--black); margin-bottom:4px; }
+.cat__count { font-size:12px; color:var(--gray-4); }
+
+/* ══════════════════════════════
+   PRODUCTS — white card bg
+══════════════════════════════ */
+.products { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.product { background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border); overflow:hidden; position:relative; transition:.3s; }
+.product:hover { box-shadow:0 24px 64px rgba(0,0,0,.11); transform:translateY(-4px); }
+.product__img-wrap { height:300px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#fff; }
+.product:hover .product__img { transform:scale(1.45); }
+/* bg- classes reset to white as requested */
+.bg--blue,.bg--green,.bg--purple,.bg--amber,.bg--pink,.bg--sky { background:#fff; }
+.product__img { width:100%; height:100%; object-fit:contain; transform:scale(1.35); transition:.4s; }
+.product__body { padding:20px; }
+.product__cat   { font-size:11px; font-weight:700; color:var(--blue); text-transform:uppercase; letter-spacing:.5px; margin-bottom:5px; }
+.product__name  { font-size:17px; font-weight:800; color:var(--black); margin-bottom:6px; letter-spacing:-.3px; }
+.product__rating { display:flex; align-items:center; gap:5px; margin-bottom:8px; }
+.product__stars  { color:#FF9500; font-size:13px; }
+.product__count  { font-size:12px; color:var(--gray-4); }
+.product__spec  { font-size:13px; color:var(--gray-4); margin-bottom:18px; }
+.product__footer { display:flex; align-items:center; justify-content:space-between; }
+.product__price { font-size:20px; font-weight:900; color:var(--black); }
+.product__old-price { font-size:12px; color:var(--gray-3); text-decoration:line-through; }
+.product__add { width:40px; height:40px; border-radius:50%; background:var(--blue); color:#fff; border:none; font-size:26px; cursor:pointer; display:flex; align-items:center; justify-content:center; line-height:1; font-family:'Cairo',sans-serif; transition:.2s; }
+.product__add:hover { background:var(--blue-dk); transform:scale(1.1); }
+
+/* ══════════════════════════════
+   PROMO TRADE-IN SECTION
+══════════════════════════════ */
+.promo { padding:0 0 72px; }
+.promo__inner { max-width:1200px; margin:0 auto; padding:64px 28px 0; }
+.promo__banner { background:linear-gradient(135deg,#0D1117 0%,#1A1F2E 60%,#0D2137 100%); border-radius:var(--radius-xl); padding:64px; display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; overflow:hidden; position:relative; }
+.promo__glow { position:absolute; width:400px; height:400px; border-radius:50%; background:radial-gradient(circle,rgba(26,115,232,.22) 0%,transparent 70%); top:-100px; left:25%; pointer-events:none; }
+.promo__label { display:inline-block; background:rgba(26,115,232,.2); color:#90BEFF; border:1px solid rgba(26,115,232,.3); font-size:12px; font-weight:700; padding:5px 16px; border-radius:20px; margin-bottom:20px; }
+.promo__title { font-size:36px; font-weight:900; color:#fff; line-height:1.15; letter-spacing:-1px; margin-bottom:14px; }
+.promo__title--accent { color:#90BEFF; }
+.promo__desc { font-size:15px; color:rgba(255,255,255,.55); line-height:1.7; margin-bottom:24px; }
+.promo__steps { display:flex; flex-direction:column; gap:12px; margin-bottom:32px; }
+.promo__step { display:flex; align-items:center; gap:14px; }
+.promo__step-num { width:28px; height:28px; border-radius:50%; background:var(--blue); color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.promo__step-text { font-size:14px; color:rgba(255,255,255,.7); }
+.promo__btn { display:inline-block; background:#fff; color:var(--black); font-family:'Cairo',sans-serif; font-size:15px; font-weight:700; padding:14px 32px; border-radius:30px; border:none; cursor:pointer; transition:.2s; }
+.promo__btn:hover { background:#f0f4ff; transform:translateY(-1px); }
+.promo__visual { display:flex; gap:20px; align-items:flex-end; justify-content:center; position:relative; z-index:1; flex-wrap:wrap;}
+.promo__phone-img{width:220px;max-width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5));transition:.3s;
+}
+.promo__phone-img:hover{transform:translateY(-8px) scale(1.03);}
+.promo__phone-img:last-child{transform:translateY(24px);}
+
+/* ══════════════════════════════
+   NEWSLETTER
+══════════════════════════════ */
+.newsletter { background:var(--blue-lt); padding:64px 0; }
+.newsletter__inner { max-width:560px; margin:0 auto; padding:0 28px; text-align:center; }
+.newsletter__title { font-size:28px; font-weight:900; color:var(--black); margin-bottom:10px; }
+.newsletter__sub   { font-size:15px; color:var(--gray-4); margin-bottom:28px; }
+.newsletter__form  { display:flex; gap:10px; }
+.newsletter__input { flex:1; min-width:0; padding:13px 20px; border-radius:25px; border:1.5px solid var(--gray-3); font-size:14px; font-family:'Cairo',sans-serif; outline:none; background:#fff; }
+.newsletter__input:focus { border-color:var(--blue); }
+.newsletter__btn { background:var(--blue); color:#fff; font-family:'Cairo',sans-serif; font-size:14px; font-weight:700; padding:13px 24px; border-radius:25px; border:none; cursor:pointer; white-space:nowrap; transition:.2s; }
+.newsletter__btn:hover { background:var(--blue-dk); }
+
+/* ══════════════════════════════
+   FOOTER
+══════════════════════════════ */
+.footer { background:var(--black); color:rgba(255,255,255,.55); padding:64px 0 28px; }
+.footer__inner { max-width:1200px; margin:0 auto; padding:0 28px; }
+.footer__grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:40px; margin-bottom:48px; }
+.footer__logo { font-size:22px; font-weight:900; color:#fff; margin-bottom:12px; }
+.footer__logo--accent { color:#4A90E2; }
+.footer__desc { font-size:13px; line-height:1.75; margin-bottom:20px; }
+.footer__socials { display:flex; gap:10px; }
+.footer__social { width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.6); font-size:14px; font-weight:700; transition:.2s; }
+.footer__social:hover { background:rgba(255,255,255,.14); }
+.footer__col-title { font-size:13px; font-weight:700; color:#fff; margin-bottom:16px; letter-spacing:.3px; }
+.footer__links { display:flex; flex-direction:column; gap:10px; }
+.footer__links a { font-size:13px; color:rgba(255,255,255,.45); transition:.2s; }
+.footer__links a:hover { color:#fff; }
+.footer__bottom { border-top:1px solid rgba(255,255,255,.08); padding-top:24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.footer__copy { font-size:12px; color:rgba(255,255,255,.3); }
+.footer__bottom-links { display:flex; gap:20px; }
+.footer__bottom-links a { font-size:12px; color:rgba(255,255,255,.3); transition:.2s; }
+.footer__bottom-links a:hover { color:rgba(255,255,255,.6); }
+
+/* ══════════════════════════════
+   LOGIN MODAL
+══════════════════════════════ */
+
+.login-modal{position: fixed;inset: 0;background: rgba(0,0,0,.45);backdrop-filter: blur(5px);display: none;justify-content: center; align-items: center;z-index: 9999;}
+/* CARD */
+.login-card{width: 420px;max-width: calc(100vw - 30px);background: #ffffff;border-radius: 28px;padding: 42px 36px;position: relative;box-shadow: 0 30px 70px rgba(0,0,0,.18);animation: popup .25s ease;}
+@keyframes popup{
+  from{transform: scale(.9); opacity: 0;}
+  to{transform: scale(1);opacity: 1; }}
+/* CLOSE */
+.login-close{position: absolute;top: 18px; left: 18px;width: 36px;height: 36px;border: none;border-radius: 50%;background: #f3f5fa;color: #666;font-size: 22px; cursor: pointer; transition: .2s;}
+.login-close:hover{background: #e9edf7;transform: rotate(90deg);}
+/* LOGO */
+.login-logo{text-align: center;font-size: 34px;font-weight: 900;margin-bottom: 5px;letter-spacing: -1px;}
+.login-logo .black-i{ color: #000;}
+.login-logo .blue-text{color: #0071e3;}
+
+/* SUBTITLE */
+.login-subtitle{text-align: center;color: #8b8b99;font-size: 14px; margin-bottom: 30px;}
+
+/* GROUP */
+.login-group{display: flex;flex-direction: column;gap: 7px; margin-bottom: 18px;}
+
+/* LABEL */
+.login-group label{font-size: 13px;font-weight: 700; color: #444;}
+
+/* INPUT */
+.login-group input{width: 100%;padding: 14px 16px; border-radius: 15px; border: 1.5px solid #dfe5f0; background: #f7faff;font-size: 14px; transition: .2s;outline: none;}
+.login-group input:focus{border-color: #0071e3;background: #fff; box-shadow: 0 0 0 4px rgba(0,113,227,.1);}
+
+/* BUTTON */
+.login-btn{width: 100%;padding: 15px;border: none;border-radius: 16px; background: linear-gradient( 135deg, #0071e3, #0058b0);
+color: white;font-size: 15px;font-weight: 700;cursor: pointer;transition: .25s;margin-top: 5px;}
+.login-btn:hover{ transform: translateY(-2px); box-shadow: 0 12px 25px rgba(0,113,227,.25);}
+
+/* USERS SECTION */
+.saved-users{margin-top: 28px;}
+
+/* TITLE */
+.saved-users h3{font-size: 15px; margin-bottom: 15px; color: #111;}
+
+/* USER BOX */
+.user-box{background: #f7f9fd;border: 1px solid #e5ebf5;padding: 14px 16px;border-radius: 16px;margin-bottom: 12px;transition: .2s;}
+.user-box:hover{transform: translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.06);}
+
+/* EMAIL */
+.user-email{font-size: 14px;font-weight: 700;color: #111;margin-bottom: 5px;}
+
+/* PASSWORD */
+.user-pass{font-size: 13px;color: #777;}
+.delete-btn{margin-top: 10px;width: 100%;padding: 10px;border: none;border-radius: 10px;background: rgba(0,113,227,.25);color: white;cursor: pointer;font-size: 14px;transition: .3s;}
+.delete-btn:hover{ background: #2381d9;}
+.menu-btn{
+display:none;
+background:none;
+border:none;
+font-size:28px;
+cursor:pointer;
+color:#000;
+}
+/* ========== MEDIA QUERIES ========== */
+
+/* =========================
+   TABLET
+========================= */
+@media (max-width:1024px){
+  .categories,
+  .products{ grid-template-columns:repeat(2,1fr);  }
+.hero__title{  font-size:40px;  }
+.footer__grid{ grid-template-columns:repeat(2,1fr);}}
+/* =========================
+   MOBILE
+========================= */
+@media (max-width:768px){
+
+  /* NAVBAR */
+  .navbar{  position:relative;  min-height:60px;  padding:8px 0;}
+  .navbar__inner{  height:60px;  display:flex;  justify-content:space-between;  align-items:center;  padding:0 12px;  flex-wrap:nowrap; /* مهم لمنع التداخل */}
+.menu-btn{  display:block;  font-size:26px;  cursor:pointer;   background:none;   border:none;   z-index:1001;  }
+ .navbar__actions{ display:flex; align-items:center; gap:6px; flex-shrink:0;}
+  .navbar__logo{font-size:26px;}
+  .navbar__cart-btn,
+  .navbar__login-btn{ padding:6px 10px; font-size:11px;}
+  /* DROPDOWN MENU */
+  .navbar__links{display:none;  position:absolute; top:60px;left:0; right:0; flex-direction:column; background:#fff;   padding:16px 20px;border-radius:0 0 20px 20px;  box-shadow:0 20px 30px rgba(0,0,0,0.1);   z-index:1000; gap:8px; border-top:1px solid #eee;}
+  .navbar__links.show{   display:flex  }
+  .navbar__link{ padding:12px; text-align:center; border-bottom:1px solid #f0f0f0; font-size:15px;}
+  /* HERO */
+  .hero{ min-height:auto; padding:70px 0;}
+  .hero__video-wrap{ width:100%; opacity:.25;}
+  .hero__text{width:100%;text-align:center;}
+  .hero__title{ font-size:34px; line-height:1.4;}
+  .hero__sub{max-width:100%;}
+  .hero__ctas,
+  .hero__price-row{justify-content:center;}
+
+  /* GRIDS */
+  .products,
+  .categories,
+  .features__inner,
+  .promo__banner,
+  .footer__grid{ grid-template-columns:1fr;}
+.promo__visual{ display:none;}
+  .newsletter__form{ flex-direction:column;}
+.section__header{flex-direction:column;align-items:center;text-align:center;}
+.login-card{ width:95%;  padding:25px;}
+  /* TRADE IN */
+  .tradein-strip{ padding:8px 12px; min-height:auto; gap:6px;}
+.tradein-strip__icon{ font-size:18px;}
+.tradein-strip__text{font-size:14px;line-height:1.4; }
+ .tradein-strip__sub{ font-size:11px;  }
+.tradein-strip__cta{padding:8px 16px;font-size:12px;width:auto;display:none; /* مهم لمنع الزحمة */}}
+/* =========================
+   SMALL PHONES
+========================= */
+@media (max-width:480px){
+.navbar{ min-height:50px;}
+  .navbar__inner{height:50px;}
+.navbar__logo{font-size:22px;}
+.navbar__cart-btn,
+  .navbar__login-btn,
+  .navbar__user-btn{ font-size:10px;padding:5px 8px;}
+  .hero__title{font-size:28px;}
+.hero__sub{font-size:14px; }
+.btn--primary,
+.btn--ghost{width:100%;text-align:center;}
+.promo__title{ font-size:24px;}
+.tradein-strip{padding:6px 10px;} 
+.tradein-strip__text{ font-size:12px;}
+ .tradein-strip__sub{ display:none;}}
+</style>
+</head>
+<body>
+
+<!-- ══ TRADE-IN STRIP (dismissible, light theme) ══ -->
+<input type="checkbox" id="hideStrip" style="display: none;">
+<div class="tradein-strip">
+  <label for="hideStrip" class="tradein-strip__close" title="إغلاق">×</label>
+  <span class="tradein-strip__icon">💱</span>
+  <div>
+    <div class="tradein-strip__text">برنامج Trade-In — استبدل هاتفك القديم واحصل على خصم فوري حتى 50%</div>
+    <div class="tradein-strip__sub">اضغط لتقييم جهازك الآن</div>
+  </div>
+  <button class="tradein-strip__cta" onclick="">قيّم الآن ←</button>
+</div>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="navbar">
+  <div class="navbar__inner">
+    <a href="#" class="navbar__logo">i<span class="navbar__logo--accent">Store</span></a>
+<button class="menu-btn" onclick="toggleMobileMenu()">
+☰
+</button>
+   <ul class="navbar__links" id="mobileMenu">
+      <li><a class="navbar__link" href="#products">iPhone</a></li>
+      <li><a class="navbar__link" href="#categories">iPad &amp; Mac</a></li>
+      <li><a class="navbar__link" href="#accessories">اكسسوارات</a></li>
+      <li><a class="navbar__link" href="#tradein">Trade-In</a></li>
+      <li><a class="navbar__link" href="#newsletter">تواصل</a></li>
+    </ul>
+
+    <div class="navbar__actions">
+      <button class="navbar__cart-btn" onclick="">
+        🛒 السلة
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+      <button class="navbar__login-btn" id="btnShowLogin" onclick="openLogin()">👤 دخول / تسجيل</button>
+  <div class="profile-menu-wrap" id="profileWrap" style="display:none;">
+        <button class="navbar__user-btn" id="btnUserMenu" onclick="toggleProfileMenu()">
+          <div class="navbar__user-avatar" id="userAvatar">م</div>
+          <span id="userDisplayName">المستخدم</span>
+        </button>
+        <div class="profile-menu" id="profileMenu">
+          <div class="profile-menu__header">
+            <div class="profile-menu__name"  id="menuName">—</div>
+            <div class="profile-menu__email" id="menuEmail">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero__video-wrap">
+    <video class="hero__video" autoplay muted loop playsinline>
+      <source src="v.mp4" type="video/mp4">
+      <img src="https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-9inch-deserttitanium?wid=1200&hei=900&fmt=p-jpg&qlt=80" alt="iPhone">
+    </video>
+    <div class="hero__video-fade"></div>
+  </div>
+  <!-- text pinned to RIGHT on large screens -->
+  <div class="hero__inner">
+    <div class="hero__text">
+      <span class="hero__badge">✦ كل ما هو جديد</span>
+      <h1 class="hero__title">جهازك المثالي<br>من <span class="hero__title--blue">Apple</span><br>بأفضل الأسعار</h1>
+      <p class="hero__sub">أحدث منتجات Apple بضمان رسمي وتوصيل سريع لجميع المدن. اكتشف مجموعة iPhone وأجهزة Mac وAirPods.</p>
+      <div class="hero__price-row">
+        <span class="hero__price-label">تبدأ الأسعار من</span>
+        <span class="hero__price">2000د.ل</span>
+        <span class="hero__price-old">4999د.ل</span>
+      </div>
+      <div class="hero__ctas">
+        <a href="#products" class="btn--primary">تسوّق الآن ←</a>
+        <a href="#tradein" class="btn--ghost">برنامج Trade-In ↓</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FEATURES ══ -->
+<div class="features">
+  <div class="features__inner">
+    <div class="features__item">
+      <div class="features__icon">🚚</div>
+      <div><div class="features__title">شحن مجاني</div><div class="features__sub">لجميع مدن ليبيا</div></div>
+    </div>
+    <div class="features__item">
+      <div class="features__icon">🔄</div>
+      <div><div class="features__title">إرجاع مجاني</div><div class="features__sub">خلال 14 يوماً</div></div>
+    </div>
+    <div class="features__item">
+      <div class="features__icon">🛡️</div>
+      <div><div class="features__title">ضمان Apple</div><div class="features__sub">سنة كاملة أصلية</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CATEGORIES ══ -->
+<section class="section" id="categories">
+  <div class="section__inner">
+    <div class="section__header">
+      <div><h2 class="section__title">تصفح حسب الفئة</h2><p class="section__sub">اختر الجهاز المناسب لك</p></div>
+    </div>
+    <div class="categories">
+      <a href="#products" class="cat__card">
+        <div class="cat__img-wrap"><img class="cat__img" src="img.jpg" alt="iPhone"></div>
+        <div class="cat__name">iPhone</div><div class="cat__count">٢٤ منتج</div>
+      </a>
+      <a href="#" class="cat__card">
+        <div class="cat__img-wrap"><img class="cat__img" src="https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/mbp-spacegray-select-202206?wid=400&hei=400&fmt=jpeg&qlt=90" alt="Mac"></div>
+        <div class="cat__name">Mac &amp; iPad</div><div class="cat__count">١٨ منتج</div>
+      </a>
+      <a href="#" class="cat__card">
+        <div class="cat__img-wrap"><img class="cat__img" src="https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/MME73?wid=400&hei=400&fmt=jpeg&qlt=90" alt="AirPods"></div>
+        <div class="cat__name">AirPods</div><div class="cat__count">٨ منتجات</div>
+      </a>
+      <a href="#" class="cat__card">
+        <div class="cat__img-wrap"><img class="cat__img" src="ww.jpg" alt="Apple Watch"></div>
+        <div class="cat__name">Apple Watch</div><div class="cat__count">١٢ منتج</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PRODUCTS ══ -->
+<section class="section" id="products">
+  <div class="section__inner">
+    <div class="section__header">
+      <div><h2 class="section__title">الأكثر مبيعاً</h2><p class="section__sub">أحدث منتجات Apple بأفضل الأسعار</p></div>
+      <a href="#" class="section__see-all">مشاهدة الكل ←</a>
+    </div>
+    <div class="products">
+
+      <div class="product">
+        <div class="product__img-wrap bg--blue"><img class="product__img" src="162.jpg" alt="iPhone 16 Pro Max"></div>
+        <div class="product__body">
+          <div class="product__cat">iPhone</div><div class="product__name">iPhone 16 Pro Max</div>
+          <div class="product__rating"><span class="product__stars">★★★★★</span><span class="product__count">(٢,٤١٠)</span></div>
+          <div class="product__spec">256GB · تيتانيوم صحراوي · 5G</div>
+          <div class="product__footer"><div><div class="product__price">8,855د.ل</div><div class="product__old-price">9,000 د.ل</div></div>
+          <button class="product__add" onclick="">+</button></div>
+        </div>
+      </div>
+
+      <div class="product">
+        <div class="product__img-wrap bg--green"><img class="product__img" src="163.jpg" alt="iPhone 16"></div>
+        <div class="product__body">
+          <div class="product__cat">iPhone</div><div class="product__name">iPhone 16</div>
+          <div class="product__rating"><span class="product__stars">★★★★★</span><span class="product__count">(٥,٨٢٠)</span></div>
+          <div class="product__spec">128GB · أزرق · 5G · A18 Chip</div>
+          <div class="product__footer"><div><div class="product__price">7,500د.ل</div></div>
+          <button class="product__add" onclick="">+</button></div>
+        </div>
+      </div>
+
+      <div class="product">
+        <div class="product__img-wrap bg--purple"><img class="product__img" src="15.jpg" alt="iPhone 15"></div>
+        <div class="product__body">
+          <div class="product__cat">iPhone</div><div class="product__name">iPhone 15</div>
+          <div class="product__rating"><span class="product__stars">★★★★☆</span><span class="product__count">(٣,١٠٠)</span></div>
+          <div class="product__spec">128GB · وردي · 5G · USB-C</div>
+          <div class="product__footer"><div><div class="product__price">5,000د.ل</div></div>
+          <button class="product__add" onclick="">+</button></div>
+        </div>
+      </div>
+
+      <div class="product">
+        <div class="product__img-wrap bg--amber"><img class="product__img" src="w2.jpg" alt="Apple Watch"></div>
+        <div class="product__body">
+          <div class="product__cat">Apple Watch</div><div class="product__name">Apple Watch Series 10</div>
+          <div class="product__rating"><span class="product__stars">★★★★★</span><span class="product__count">(١,٣٤٠)</span></div>
+          <div class="product__spec">45mm · ألومنيوم · GPS + Cellular</div>
+          <div class="product__footer"><div><div class="product__price">2,550د.ل</div></div>
+          <button class="product__add" onclick="">+</button></div>
+        </div>
+      </div>
+
+      <div class="product">
+        <div class="product__img-wrap bg--pink"><img class="product__img" src="s2.jpg" alt="AirPods Pro 2"></div>
+        <div class="product__body">
+          <div class="product__cat">AirPods</div><div class="product__name">AirPods Pro 2</div>
+          <div class="product__rating"><span class="product__stars">★★★★★</span><span class="product__count">(٤,٦٥٠)</span></div>
+          <div class="product__spec">إلغاء ضجيج نشط · USB-C · H2 Chip</div>
+          <div class="product__footer"><div><div class="product__price">1,370د.ل</div></div>
+          <button class="product__add" onclick="">+</button></div>
+        </div>
+      </div>
+
+      <div class="product">
+        <div class="product__img-wrap bg--sky"><img class="product__img" src="mk.jpg" alt="MacBook Air M3"></div>
+        <div class="product__body">
+          <div class="product__cat">Mac</div><div class="product__name">MacBook Air M3</div>
+          <div class="product__rating"><span class="product__stars">★★★★★</span><span class="product__count">(٢,٨٧٠)</span></div>
+          <div class="product__spec">13 بوصة · 8GB RAM · 256GB SSD</div>
+          <div class="product__footer"><div><div class="product__price">10,000د.ل</div></div>
+          <button class="product__add" onclick="">+</button></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ ACCESSORIES ══ -->
+<section class="section" id="accessories">
+  <div class="section__inner">
+    <div class="section__header">
+      <div><h2 class="section__title">الإكسسوارات</h2><p class="section__sub">أفضل إكسسوارات Apple الأصلية</p></div>
+      <a href="#" class="section__see-all">مشاهدة الكل ←</a>
+    </div>
+    <div class="products">
+      <div class="product">
+        <div class="product__img-wrap"><img class="product__img" src="mch3.jpg" alt="MagSafe"></div>
+        <div class="product__body"><div class="product__cat">Accessory</div><div class="product__name">MagSafe Charger</div>
+          <div class="product__rating"><span class="product__stars">★★★★★</span><span class="product__count">(١,٢٤٠)</span></div>
+          <div class="product__spec">شحن لاسلكي سريع 15W</div>
+          <div class="product__footer"><div><div class="product__price">350د.ل</div></div><button class="product__add" onclick="">+</button></div>
+        </div>
+      </div>
+      <div class="product">
+        <div class="product__img-wrap"><img class="product__img" src="AirTag Pack.jpg" alt="AirTag"></div>
+        <div class="product__body"><div class="product__cat">Accessory</div><div class="product__name">AirTag Pack</div>
+          <div class="product__rating"><span class="product__stars">★★★★★</span><span class="product__count">(٢,٥١٠)</span></div>
+          <div class="product__spec">٤ قطع · تتبع ذكي</div>
+          <div class="product__footer"><div><div class="product__price">790د.ل</div></div><button class="product__add" onclick="">+</button></div>
+        </div>
+      </div>
+      <div class="product">
+        <div class="product__img-wrap"><img class="product__img" src="Apple Pencil Pro4.jpg" alt="Pencil"></div>
+        <div class="product__body"><div class="product__cat">Accessory</div><div class="product__name">Apple Pencil Pro</div>
+          <div class="product__rating"><span class="product__stars">★★★★★</span><span class="product__count">(١,٨٧٠)</span></div>
+          <div class="product__spec">للـ iPad Pro و Air</div>
+          <div class="product__footer"><div><div class="product__price">980د.ل</div></div><button class="product__add" onclick="">+</button></div>
+        </div>
+      </div>
+      <div class="product">
+        <div class="product__img-wrap"><img class="product__img" src="ms.jpg" alt="Magic Mouse"></div>
+        <div class="product__body"><div class="product__cat">Accessory</div><div class="product__name">Magic Mouse</div>
+          <div class="product__rating"><span class="product__stars">★★★★☆</span><span class="product__count">(٩٤٠)</span></div>
+          <div class="product__spec">لاسلكي · USB-C</div>
+          <div class="product__footer"><div><div class="product__price">620د.ل</div></div><button class="product__add" onclick="">+</button></div>
+        </div>
+      </div>
+      <div class="product">
+        <div class="product__img-wrap"><img class="product__img" src="Apple Keyboard.jpg" alt="Keyboard"></div>
+        <div class="product__body"><div class="product__cat">Accessory</div><div class="product__name">Apple Keyboard</div>
+          <div class="product__rating"><span class="product__stars">★★★★★</span><span class="product__count">(١,١٠٠)</span></div>
+          <div class="product__spec">بلوتوث · عربي/إنجليزي</div>
+          <div class="product__footer"><div><div class="product__price">870د.ل</div></div><button class="product__add" onclick="">+</button></div>
+        </div>
+      </div>
+      <div class="product">
+        <div class="product__img-wrap"><img class="product__img" src="cab.jfif" alt="USB-C Cable"></div>
+        <div class="product__body"><div class="product__cat">Accessory</div><div class="product__name">USB-C Cable</div>
+          <div class="product__rating"><span class="product__stars">★★★★★</span><span class="product__count">(٢,٣٢٠)</span></div>
+          <div class="product__spec">60W · شحن سريع · 1m</div>
+          <div class="product__footer"><div><div class="product__price">190د.ل</div></div><button class="product__add" onclick="">+</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PROMO TRADE-IN SECTION ══ -->
+<div class="promo" id="tradein">
+  <div class="promo__inner">
+    <div class="promo__banner">
+      <div class="promo__glow"></div>
+      <div style="position:relative;z-index:1">
+        <span class="promo__label">💱 برنامج Trade-In</span>
+        <h2 class="promo__title">استبدل هاتفك القديم<br>واحصل على <span class="promo__title--accent">خصم فوري</span></h2>
+        <p class="promo__desc">لا تترك هاتفك القديم يجمع الغبار — قيّمه الآن واعرف قيمته الفورية. ادفع الفرق فقط عند شراء جهاز Apple جديد.</p>
+        <div class="promo__steps">
+          <div class="promo__step"><div class="promo__step-num">1</div><div class="promo__step-text">اختر طراز هاتفك القديم وحالته</div></div>
+          <div class="promo__step"><div class="promo__step-num">2</div><div class="promo__step-text">احصل على تقييم فوري للقيمة</div></div>
+          <div class="promo__step"><div class="promo__step-num">3</div><div class="promo__step-text">أحضر الجهاز للمتجر وادفع الفرق فقط</div></div>
+        </div>
+        <button class="promo__btn" onclick="">قيّم هاتفك الآن ←</button>
+      </div>
+      <div class="promo__visual">
+        <img class="promo__phone-img" src="17.jpg" alt="iPhone">
+        <img class="promo__phone-img" src="mk1.jpg" alt="MacBook">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NEWSLETTER ══ -->
+<section class="newsletter" id="newsletter">
+  <div class="newsletter__inner">
+    <h2 class="newsletter__title">اشترك في نشرتنا البريدية</h2>
+    <p class="newsletter__sub">كن أول من يعلم بالعروض الحصرية وإطلاق المنتجات الجديدة</p>
+    <div class="newsletter__form">
+      <input class="newsletter__input" type="email" placeholder="بريدك الإلكتروني">
+      <button class="newsletter__btn">اشترك</button>
+    </div>
+  </div>
+</section>
+<div style="display:none"> 
+<input type="text" id="search">
+<ul id="userList"></ul>
+<button id="submitBtn"></button>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__grid">
+      <div>
+        <div class="footer__logo">i<span class="footer__logo--accent">Store</span></div>
+        <p class="footer__desc">متجرك الموثوق لجميع منتجات Apple بضمان رسمي وأسعار تنافسية. نوصّل لجميع مدن ليبيا.</p>
+        <div class="footer__socials">
+          <a href="#" class="footer__social">𝕏</a>
+          <a href="#" class="footer__social">in</a>
+          <a href="#" class="footer__social">f</a>
+          <a href="#" class="footer__social">▶</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer__col-title">المنتجات</div>
+        <div class="footer__links"><a href="#">iPhone</a><a href="#">iPad</a><a href="#">MacBook</a><a href="#">Apple Watch</a><a href="#">AirPods</a><a href="#">ACCESSORIES</a></div>
+      </div>
+      <div>
+        <div class="footer__col-title">الدعم</div>
+        <div class="footer__links"><a href="#">تتبع الطلب</a><a href="#">الإرجاع والاستبدال</a><a href="#">الضمان</a><a href="#">تواصل معنا</a><a href="#">الأسئلة الشائعة</a></div>
+      </div>
+      <div>
+        <div class="footer__col-title">الشركة</div>
+        <div class="footer__links"><a href="#">من نحن</a><a href="#tradein">Trade-In</a><a href="#">المدونة</a><a href="#">وظائف</a></div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <div class="footer__copy">©  iStore. جميع الحقوق محفوظة 2026</div>
+      <div class="footer__bottom-links"><a href="#">سياسة الخصوصية</a><a href="#">الشروط والأحكام</a></div>
+    </div>
+  </div>
+</footer>
+<!-- ══ LOGIN MODAL ══ -->
+<div class="login-modal" id="loginModal">
+  <div class="login-card">
+    <!-- CLOSE -->
+    <button class="login-close" onclick="closeLogin()">×</button>
+    <!-- LOGO -->
+    <h2 class="login-logo">
+  <span class="black-i">i</span><span class="blue-text">Store</span>
+</h2>
+    <p class="login-subtitle">سجّل دخولك لإتمام الشراء</p>
+    <!-- FORM -->
+    <form id="loginForm">
+      <!-- EMAIL -->
+      <div class="login-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email"
+         id="loginEmail" 
+         placeholder="example@email.com" 
+         required >
+      </div>
+
+      <!-- PASSWORD -->
+      <div class="login-group">
+        <label>كلمة المرور</label>
+        <input
+          type="password"
+          id="loginPassword"
+          placeholder="••••••••"
+          required>
+      </div>
+
+      <!-- BUTTON -->
+      <button type="submit" class="login-btn">
+        تسجيل الدخول
+      </button>
+    </form>
+
+    <!-- USERS -->
+    <div class="saved-users">
+      <h3>الحسابات المسجلة</h3>
+      <div id="usersContainer"></div>
+    </div>
+  </div>
+</div>
+<script>
+
+let users = JSON.parse(localStorage.getItem("users")) || [];
+
+const form = document.getElementById("loginForm");
+const usersContainer = document.getElementById("usersContainer");
+
+showUsers();
+
+/* فتح النافذة */
+function openLogin() {
+
+  document.getElementById("loginModal").style.display = "flex";
+
+}
+
+/* إغلاق النافذة */
+function closeLogin() {
+
+  document.getElementById("loginModal").style.display = "none";
+
+}
+
+/* حفظ البيانات */
+form.addEventListener("submit", function(e){
+
+  e.preventDefault();
+
+  const email = document.getElementById("loginEmail").value;
+
+  const password = document.getElementById("loginPassword").value;
+
+  const user = {
+
+    email: email,
+    password: password
+
+  };
+
+  users.push(user);
+
+  localStorage.setItem("users", JSON.stringify(users));
+
+  showUsers();
+
+  form.reset();
+
+});
+
+/* عرض الحسابات */
+function showUsers(){
+
+  usersContainer.innerHTML = "";
+
+  users.forEach(function(user){
+
+    usersContainer.innerHTML += `
+
+      <div class="user-box">
+
+        <div class="user-email">
+          📧 ${user.email}
+        </div>
+
+        <div class="user-pass">
+          🔒 ${user.password}
+        </div>
+
+      </div>
+
+    `;
+
+  });
+usersContainer.innerHTML = "";
+
+  users.forEach(function(user, index){
+
+    usersContainer.innerHTML += `
+
+      <div class="user-box">
+
+        <div class="user-email">
+          ${user.email}
+        </div>
+        <button class="delete-btn" onclick="deleteUser(${index})">
+          حذف
+        </button>
+
+      </div>
+
+    `;
+
+  });
+}
+function deleteUser(index){
+
+  users.splice(index, 1);
+
+  localStorage.setItem("users", JSON.stringify(users));
+
+  showUsers();
+
+}
+function toggleMobileMenu(){
+
+document
+.getElementById("mobileMenu")
+.classList.toggle("show");
+
+}
+// إغلاق القائمة عند النقر على أي رابط داخلها
+document.querySelectorAll("#mobileMenu .navbar__link").forEach(link => {
+  link.addEventListener("click", () => {
+    document.getElementById("mobileMenu")?.classList.remove("show");
+  });
+});
+</script>
+</body>
+</html>
